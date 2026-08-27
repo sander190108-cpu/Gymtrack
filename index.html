@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0D10">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>GymTrack Pro</title>
+<style>
+:root{--bg:#0B0D10;--card:#13171C;--card2:#1A2027;--text:#F6F8FB;--muted:#8C98A6;--border:#2A333E;--accent:#72E3A3;--danger:#FF6B6B}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100vh}header{position:sticky;top:0;z-index:10;background:rgba(11,13,16,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:16px}
+.wrap{max-width:760px;margin:auto}h1,h2,h3,p{margin-top:0}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}
+main{padding:16px 16px 100px;max-width:760px;margin:auto}.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:12px}
+.day{display:flex;align-items:center;gap:12px;cursor:pointer}.dayIcon{width:48px;height:48px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:24px}.dayText{flex:1}
+button{font:inherit}.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:850;cursor:pointer}.primary{background:var(--accent);color:#0b1811;width:100%}.secondary{background:transparent;color:var(--text);border:1px solid var(--border);width:100%}.danger{color:var(--danger)}
+.smallbtn{border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:10px;padding:9px 11px;font-weight:800}
+input,textarea{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:11px;padding:11px;font-size:16px}
+textarea{min-height:70px}.label{font-size:11px;color:var(--muted);font-weight:800;margin-bottom:5px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.badge{background:var(--accent);color:#0b1811;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:900}.tip{color:#B6F4CF;font-size:13px;line-height:18px;margin-top:8px}
+.setrow{display:grid;grid-template-columns:50px 1fr 1fr 44px;gap:8px;align-items:center;margin-top:8px}.check{width:44px;height:44px;border:1px solid var(--border);background:var(--card2);color:var(--muted);border-radius:11px}.check.done{background:var(--accent);color:#0b1811}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px;margin-bottom:20px}.kicker{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:1.1px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(14,17,21,.97);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:8px;font-weight:800;font-size:12px}nav button.active{color:var(--accent)}
+.hidden{display:none}.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:30}.modalBox{background:var(--card);border-radius:24px 24px 0 0;border-top:1px solid var(--border);padding:18px 18px calc(24px + env(safe-area-inset-bottom));width:100%;max-height:85vh;overflow:auto}
+.timer{position:sticky;top:73px;z-index:9;background:#102019;border:1px solid #245C3B;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.pr{font-size:20px;color:var(--accent);font-weight:900}.historyEx{padding-top:10px;margin-top:10px;border-top:1px solid var(--border)}
+@media(max-width:520px){.grid3{grid-template-columns:1fr 1fr 1fr}.setrow{grid-template-columns:46px 1fr 1fr 42px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row between"><div><h1 id="headerTitle" style="margin-bottom:2px">GymTrack Pro</h1><div id="headerSub" class="muted">Din træning. Din progression.</div></div><button id="backBtn" class="smallbtn hidden">Tilbage</button></div></header>
+<main>
+<section id="planView">
+  <div class="hero"><div class="kicker">OVERSIGT</div><h2 id="summaryTitle" style="margin:8px 0 6px">0 træninger gemt</h2><div id="summaryText" class="muted">Start din første træning og begynd at bygge historik.</div></div>
+  <div class="row between"><h2>Træningsdage</h2><button class="smallbtn" onclick="openDayModal()">+ Ny dag</button></div>
+  <div id="days"></div>
+</section>
+
+<section id="dayView" class="hidden">
+  <button class="btn primary" style="margin-bottom:14px" onclick="startWorkout()">▶ Start træning</button>
+  <div id="dayExercises"></div>
+  <button class="btn secondary" onclick="openExerciseModal()">+ Tilføj øvelse</button>
+  <button class="btn secondary danger" style="margin-top:10px" onclick="deleteDay()">Slet træningsdag</button>
+</section>
+
+<section id="workoutView" class="hidden">
+  <div id="timerBox" class="timer hidden"><div class="row between"><b id="timerText">Pause 2:00</b><button class="smallbtn" onclick="stopTimer()">Stop</button></div></div>
+  <div id="workoutExercises"></div>
+  <button class="btn primary" onclick="finishWorkout()">Gem træning</button>
+</section>
+
+<section id="historyView" class="hidden"><div id="history"></div></section>
+<section id="statsView" class="hidden"><div class="grid2"><div class="card"><div class="muted">Træninger</div><div id="statWorkouts" class="pr">0</div></div><div class="card"><div class="muted">Træningsdage</div><div id="statDays" class="pr">0</div></div></div><h2>Personlige rekorder</h2><div id="prs"></div></section>
+<section id="settingsView" class="hidden">
+  <div class="card"><h3>Pause-timer</h3><div class="muted">Standardtid efter et færdigt set.</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="smallbtn" onclick="setRest(60)">1 min</button><button class="smallbtn" onclick="setRest(90)">1,5 min</button><button class="smallbtn" onclick="setRest(120)">2 min</button><button class="smallbtn" onclick="setRest(180)">3 min</button></div><div class="muted" style="margin-top:10px">Valgt: <span id="restSetting"></span></div></div>
+  <button class="btn secondary danger" onclick="resetApp()">Nulstil app</button>
+</section>
+</main>
+
+<nav>
+  <button id="navPlan" class="active" onclick="showTab('plan')">🏠 Plan</button>
+  <button id="navHistory" onclick="showTab('history')">🕘 Historik</button>
+  <button id="navStats" onclick="showTab('stats')">📈 Progress</button>
+  <button id="navSettings" onclick="showTab('settings')">⚙️ Indstillinger</button>
+</nav>
+
+<div id="modal" class="modal hidden"><div class="modalBox"><div class="row between"><h2 id="modalTitle">Ny</h2><button class="smallbtn" onclick="closeModal()">Luk</button></div><div id="modalBody"></div></div></div>
+
+<script>
+const K='gymtrack_pwa_v1';
+const defaults={settings:{defaultRest:120},days:[
+{id:'arm',name:'Arm',emoji:'💪',exercises:[
+{id:'arm1',name:'Triceps Rope Pushdown',targetMin:8,targetMax:12,note:'Husk skuldre tilbage. Træd et skridt tilbage.'},
+{id:'arm2',name:'Bicep straight rope',targetMin:8,targetMax:12,note:''},
+{id:'arm3',name:'Preacher Curl (barbell)',targetMin:8,targetMax:12,note:''},
+{id:'arm4',name:'Skullcrusher',targetMin:8,targetMax:12,note:'Hold et langt stræk.'},
+{id:'arm5',name:'Dumbbell langstræk',targetMin:8,targetMax:12,note:''},
+{id:'arm6',name:'Hammer Curls (bench support)',targetMin:8,targetMax:12,note:''},
+{id:'arm7',name:'Overhead tricep',targetMin:8,targetMax:12,note:''},
+{id:'arm8',name:'Straight bar tricep',targetMin:8,targetMax:12,note:''},
+{id:'arm9',name:'DB incline inner bicep curl',targetMin:8,targetMax:12,note:''}
+]},
+{id:'back',name:'Ryg',emoji:'🪽',exercises:[
+{id:'back1',name:'Lat Pulldown (machine)',targetMin:8,targetMax:12,note:''},
+{id:'back2',name:'Row (machine)',targetMin:8,targetMax:12,note:'Brug det håndtag der føles bedst.'},
+{id:'back3',name:'Reverse Pec Deck',targetMin:8,targetMax:12,note:'Brug forarmen, ikke hænderne.'},
+{id:'back4',name:'A-øvelse',targetMin:8,targetMax:12,note:''},
+{id:'back5',name:'Lat Pulldown smalt/bredt',targetMin:8,targetMax:12,note:''},
+{id:'back6',name:'Romanian Deadlift',targetMin:8,targetMax:12,note:''},
+{id:'back7',name:'Row stående',targetMin:8,targetMax:12,note:''},
+{id:'back8',name:'Traps',targetMin:8,targetMax:12,note:''}
+]},
+{id:'chest',name:'Bryst',emoji:'🏋️',exercises:[
+{id:'ch1',name:'Incline Bench Press (dumbbell)',targetMin:8,targetMax:12,note:'Hold samme bænk-indstilling.'},
+{id:'ch2',name:'Shoulder Press dumbbells',targetMin:8,targetMax:12,note:''},
+{id:'ch3',name:'Chest Press (machine)',targetMin:8,targetMax:12,note:''},
+{id:'ch4',name:'Incline Press',targetMin:8,targetMax:12,note:''},
+{id:'ch5',name:'Pec Deck',targetMin:8,targetMax:12,note:''},
+{id:'ch6',name:'Lateral Raise (cable)',targetMin:8,targetMax:12,note:'Bag ryggen.'},
+{id:'ch7',name:'Chest Fly',targetMin:8,targetMax:12,note:'Husk form. Stå helt oprejst.'},
+{id:'ch8',name:'Overhead Press (barbell)',targetMin:8,targetMax:12,note:''},
+{id:'ch9',name:'Dips',targetMin:8,targetMax:12,note:''}
+]}],history:[]};
+let data=JSON.parse(localStorage.getItem(K)||'null')||defaults;
+let selectedDayId=null, active=null, timer=0, timerHandle=null;
+const uid=(p='id')=>p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+const save=()=>localStorage.setItem(K,JSON.stringify(data));
+const q=id=>document.getElementById(id);
+function hideAll(){['planView','dayView','workoutView','historyView','statsView','settingsView'].forEach(id=>q(id).classList.add('hidden'))}
+function header(t,s){q('headerTitle').textContent=t;q('headerSub').textContent=s||''}
+function showTab(tab){
+  selectedDayId=null;active=null;stopTimer();hideAll();q('backBtn').classList.add('hidden');
+  ['plan','history','stats','settings'].forEach(x=>q('nav'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===tab));
+  if(tab==='plan'){q('planView').classList.remove('hidden');header('GymTrack Pro','Din træning. Din progression.');renderPlan()}
+  if(tab==='history'){q('historyView').classList.remove('hidden');header('Historik','Alle dine gemte træninger');renderHistory()}
+  if(tab==='stats'){q('statsView').classList.remove('hidden');header('Progression','PR og udvikling');renderStats()}
+  if(tab==='settings'){q('settingsView').classList.remove('hidden');header('Indstillinger','Tilpas din app');renderSettings()}
+}
+function renderPlan(){
+  q('days').innerHTML=data.days.map(d=>`<div class="card day" onclick="openDay('${d.id}')"><div class="dayIcon">${d.emoji||'🏋️'}</div><div class="dayText"><h3 style="margin-bottom:4px">${d.name}</h3><div class="muted">${d.exercises.length} øvelser</div></div><div class="muted">›</div></div>`).join('');
+  q('summaryTitle').textContent=`${data.history.length} træninger gemt`;
+  const r=data.history[data.history.length-1];q('summaryText').textContent=r?`Senest: ${r.dayName} · ${new Date(r.finishedAt).toLocaleString('da-DK')}`:'Start din første træning og begynd at bygge historik.';
+}
+function openDay(id){selectedDayId=id;hideAll();q('dayView').classList.remove('hidden');q('backBtn').classList.remove('hidden');q('backBtn').onclick=()=>showTab('plan');renderDay()}
+function day(){return data.days.find(d=>d.id===selectedDayId)}
+function renderDay(){const d=day();header(`${d.emoji||'🏋️'} ${d.name}`,`${d.exercises.length} øvelser`);q('dayExercises').innerHTML=d.exercises.map((e,i)=>`<div class="card"><div class="row between"><div style="flex:1"><div class="kicker">ØVELSE ${i+1}</div><input value="${esc(e.name)}" onchange="editEx('${e.id}','name',this.value)" style="font-weight:850"></div><button class="smallbtn danger" onclick="delEx('${e.id}')">Slet</button></div><div class="grid3" style="margin-top:10px"><div><div class="label">Min reps</div><input type="number" value="${e.targetMin}" onchange="editEx('${e.id}','targetMin',+this.value)"></div><div><div class="label">Max reps</div><input type="number" value="${e.targetMax}" onchange="editEx('${e.id}','targetMax',+this.value)"></div><div><div class="label">PR</div><div class="card" style="padding:11px;margin:0;text-align:center">${bestKg(e.id)||'—'} kg</div></div></div><div style="margin-top:10px"><div class="label">Note</div><textarea onchange="editEx('${e.id}','note',this.value)">${esc(e.note||'')}</textarea></div><div class="tip">${suggest(e)}</div></div>`).join('')}
+function esc(s){return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function openDayModal(){q('modalTitle').textContent='Ny træningsdag';q('modalBody').innerHTML=`<div class="label">Navn</div><input id="newDayName" placeholder="Fx Ben"><div class="label" style="margin-top:10px">Emoji</div><input id="newDayEmoji" value="🏋️"><button class="btn primary" style="margin-top:14px" onclick="createDay()">Tilføj dag</button>`;q('modal').classList.remove('hidden')}
+function createDay(){const n=q('newDayName').value.trim();if(!n)return;data.days.push({id:uid('day'),name:n,emoji:q('newDayEmoji').value||'🏋️',exercises:[]});save();closeModal();renderPlan()}
+function openExerciseModal(){q('modalTitle').textContent='Ny øvelse';q('modalBody').innerHTML=`<div class="label">Navn</div><input id="newExName" placeholder="Fx Leg Press"><div class="grid2" style="margin-top:10px"><div><div class="label">Min reps</div><input id="newExMin" type="number" value="8"></div><div><div class="label">Max reps</div><input id="newExMax" type="number" value="12"></div></div><div class="label" style="margin-top:10px">Note</div><textarea id="newExNote"></textarea><button class="btn primary" style="margin-top:14px" onclick="createExercise()">Tilføj øvelse</button>`;q('modal').classList.remove('hidden')}
+function createExercise(){const n=q('newExName').value.trim();if(!n)return;day().exercises.push({id:uid('ex'),name:n,targetMin:+q('newExMin').value||8,targetMax:+q('newExMax').value||12,note:q('newExNote').value||''});save();closeModal();renderDay()}
+function closeModal(){q('modal').classList.add('hidden')}
+function editEx(id,f,v){const e=day().exercises.find(e=>e.id===id);e[f]=v;save();renderDay()}
+function delEx(id){if(confirm('Slet øvelse?')){day().exercises=day().exercises.filter(e=>e.id!==id);save();renderDay()}}
+function deleteDay(){if(confirm('Slet denne træningsdag?')){data.days=data.days.filter(d=>d.id!==selectedDayId);save();showTab('plan')}}
+function lastEx(id){for(let i=data.history.length-1;i>=0;i--){const e=data.history[i].exercises.find(e=>e.exerciseId===id);if(e?.sets?.length)return e}return null}
+function bestKg(id){let b=0;data.history.forEach(h=>h.exercises.forEach(e=>{if(e.exerciseId===id)e.sets.forEach(s=>b=Math.max(b,+s.kg||0))}));return b}
+function suggest(e){const l=lastEx(e.id);if(!l)return'Første træning – find en vægt du kan styre i hele rep-rangen.';const v=l.sets.filter(s=>+s.reps>0);if(!v.length)return'Ingen tidligere reps.';const avg=v.reduce((a,s)=>a+(+s.reps),0)/v.length,top=Math.max(...v.map(s=>+s.kg||0));if(avg>=e.targetMax-.5)return`Klar til progression: prøv lidt mere end ${top} kg.`;if(avg>=e.targetMin)return`Behold cirka ${top} kg og prøv at slå dine reps.`;return`Sigt efter mindst ${e.targetMin} reps.`}
+function startWorkout(){const d=day();active={id:uid('w'),dayId:d.id,dayName:d.name,startedAt:new Date().toISOString(),exercises:d.exercises.map(e=>({exerciseId:e.id,name:e.name,targetMin:e.targetMin,targetMax:e.targetMax,sets:[{reps:'',kg:'',done:false},{reps:'',kg:'',done:false},{reps:'',kg:'',done:false}]}))};hideAll();q('workoutView').classList.remove('hidden');q('backBtn').classList.remove('hidden');q('backBtn').onclick=cancelWorkout;header(d.name,'Aktiv træning');renderWorkout()}
+function renderWorkout(){q('workoutExercises').innerHTML=active.exercises.map(ex=>{const orig=day().exercises.find(e=>e.id===ex.exerciseId)||{id:ex.exerciseId,targetMin:ex.targetMin,targetMax:ex.targetMax};const last=lastEx(ex.exerciseId);return`<div class="card"><div class="row between"><h3>${esc(ex.name)}</h3><span class="badge">${ex.targetMin}-${ex.targetMax} reps</span></div><div class="tip">${suggest(orig)}</div>${last?`<div class="muted" style="margin-top:6px">Sidst: ${last.sets.map((s,i)=>`S${i+1} ${s.reps}×${s.kg}`).join(' · ')}</div>`:''}${ex.sets.map((s,i)=>`<div class="setrow"><b class="muted">Set ${i+1}</b><input inputmode="numeric" placeholder="Reps" value="${s.reps}" oninput="setVal('${ex.exerciseId}',${i},'reps',this.value)"><input inputmode="decimal" placeholder="Kg" value="${s.kg}" oninput="setVal('${ex.exerciseId}',${i},'kg',this.value)"><button class="check ${s.done?'done':''}" onclick="toggleSet('${ex.exerciseId}',${i})">✓</button></div>`).join('')}<button class="smallbtn" style="width:100%;margin-top:10px" onclick="addSet('${ex.exerciseId}')">+ Tilføj set</button></div>`}).join('')}
+function setVal(id,i,f,v){active.exercises.find(e=>e.exerciseId===id).sets[i][f]=v}
+function toggleSet(id,i){const s=active.exercises.find(e=>e.exerciseId===id).sets[i];s.done=!s.done;startTimer(data.settings.defaultRest);renderWorkout()}
+function addSet(id){active.exercises.find(e=>e.exerciseId===id).sets.push({reps:'',kg:'',done:false});renderWorkout()}
+function cancelWorkout(){if(confirm('Annuller træningen?')){active=null;stopTimer();openDay(selectedDayId)}}
+function finishWorkout(){active.exercises.forEach(e=>e.sets=e.sets.filter(s=>s.reps||s.kg).map(s=>({reps:+s.reps||0,kg:+s.kg||0,done:!!s.done})));active.finishedAt=new Date().toISOString();data.history.push(active);save();active=null;stopTimer();alert('Træning gemt 💪');showTab('plan')}
+function startTimer(sec){stopTimer();timer=sec;q('timerBox').classList.remove('hidden');tick();timerHandle=setInterval(()=>{timer--;tick();if(timer<=0)stopTimer()},1000)}
+function tick(){q('timerText').textContent=`Pause ${Math.floor(timer/60)}:${String(timer%60).padStart(2,'0')}`}
+function stopTimer(){if(timerHandle)clearInterval(timerHandle);timerHandle=null;timer=0;q('timerBox').classList.add('hidden')}
+function renderHistory(){q('history').innerHTML=[...data.history].reverse().map(h=>`<div class="card"><div class="row between"><h3>${h.dayName}</h3><div class="muted">${new Date(h.finishedAt).toLocaleString('da-DK')}</div></div>${h.exercises.filter(e=>e.sets.length).map(e=>`<div class="historyEx"><b>${e.name}</b><div class="muted">${e.sets.map((s,i)=>`S${i+1}: ${s.reps} × ${s.kg} kg`).join(' · ')}</div></div>`).join('')}</div>`).join('')||'<div class="card muted">Ingen træninger endnu.</div>'}
+function renderStats(){q('statWorkouts').textContent=data.history.length;q('statDays').textContent=data.days.length;const all=data.days.flatMap(d=>d.exercises.map(e=>({...e,day:d.name}))).filter(e=>bestKg(e.id)>0);q('prs').innerHTML=all.map(e=>`<div class="card row between"><div><b>${e.name}</b><div class="muted">${e.day}</div></div><div class="pr">${bestKg(e.id)} kg</div></div>`).join('')||'<div class="card muted">Gem træninger for at se dine PR’er.</div>'}
+function setRest(s){data.settings.defaultRest=s;save();renderSettings()}
+function renderSettings(){q('restSetting').textContent=(data.settings.defaultRest/60).toString().replace('.5',',5')+' min'}
+function resetApp(){if(confirm('Nulstil hele appen og historikken?')){localStorage.removeItem(K);location.reload()}}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js'))}
+showTab('plan');
+</script>
+</body>
+</html>
